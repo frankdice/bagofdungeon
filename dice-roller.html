@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dice Roller</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .dice-container {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .dice-column {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dice-column-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dice-inputs-section {
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .red-column {
+            background-color: #ffebee;
+            border: 2px solid #f44336;
+        }
+
+        .green-column {
+            background-color: #e8f5e8;
+            border: 2px solid #4caf50;
+        }
+
+        .column-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .red-column .column-title {
+            color: #d32f2f;
+        }
+
+        .green-column .column-title {
+            color: #388e3c;
+        }
+
+        .dice-count-container {
+            margin-bottom: 10px;
+        }
+
+        .dice-count-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .dice-count-input {
+            width: 80px;
+            height: 40px;
+            font-size: 18px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        /* Make number input spinner buttons larger */
+        .dice-count-input::-webkit-outer-spin-button,
+        .dice-count-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Custom spinner buttons for WebKit browsers */
+        .dice-count-input {
+            -moz-appearance: textfield; /* Firefox */
+            appearance: textfield; /* Standard */
+        }
+
+        /* Add custom increment/decrement buttons */
+        .input-with-buttons {
+            position: relative;
+            display: inline-block;
+        }
+
+        .input-button {
+            position: absolute;
+            right: 2px;
+            width: 20px;
+            height: 18px;
+            border: none;
+            background-color: #f0f0f0;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+
+        .input-button:hover {
+            background-color: #e0e0e0;
+        }
+
+        .input-button:active {
+            background-color: #d0d0d0;
+        }
+
+        .input-button.increment {
+            top: 2px;
+        }
+
+        .input-button.decrement {
+            bottom: 2px;
+        }
+
+        .red-column .input-button:hover {
+            background-color: #ffcdd2;
+        }
+
+        .green-column .input-button:hover {
+            background-color: #c8e6c9;
+        }
+
+        .tag-checkbox-container {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            margin-left: 10px;
+            margin-top: 20px;
+            gap: 8px;
+        }
+
+        .dice-input-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .input-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tag-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .tag-label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #388e3c;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .red-column .dice-count-input:focus {
+            border-color: #f44336;
+        }
+
+        .green-column .dice-count-input:focus {
+            border-color: #4caf50;
+        }
+
+        .dice-display {
+            margin: 10px 0;
+            min-height: 60px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .die {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            background-color: white;
+            transition: all 0.3s ease;
+        }
+
+        .red-column .die {
+            background-color: #ffcdd2;
+            border-color: #d32f2f;
+            color: #d32f2f;
+        }
+
+        .green-column .die {
+            background-color: #c8e6c9;
+            border-color: #388e3c;
+            color: #388e3c;
+        }
+
+        .sum-display {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: auto;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .red-column .sum-display {
+            color: #d32f2f;
+            border: 2px solid #d32f2f;
+        }
+
+        .green-column .sum-display {
+            color: #388e3c;
+            border: 2px solid #388e3c;
+        }
+
+        .roll-button-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .notes-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .notes-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            color: #555;
+        }
+
+        .notes-input {
+            width: 100%;
+            max-width: 400px;
+            height: 60px;
+            font-size: 14px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+        }
+
+        .notes-input:focus {
+            border-color: #2196f3;
+        }
+
+        .delta-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .delta-display {
+            font-size: 24px;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 2px solid #ddd;
+            display: inline-block;
+            min-width: 200px;
+        }
+
+        .delta-red {
+            color: #d32f2f;
+            border-color: #d32f2f;
+            background-color: #ffebee;
+        }
+
+        .delta-green {
+            color: #388e3c;
+            border-color: #388e3c;
+            background-color: #e8f5e8;
+        }
+
+        .delta-tie {
+            color: #666;
+            border-color: #666;
+            background-color: #f5f5f5;
+        }
+
+        .roll-button {
+            background-color: #2196f3;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .roll-button:hover {
+            background-color: #1976d2;
+        }
+
+        .roll-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .rolling {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Actions Summary Table Styles */
+        .actions-summary {
+            margin-top: 40px;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .actions-summary h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .actions-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .actions-table th {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .actions-table td {
+            border: 1px solid #ddd;
+            padding: 10px 8px;
+            vertical-align: top;
+        }
+
+        .actions-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .actions-table tr:hover {
+            background-color: #f0f8ff;
+        }
+
+        .actions-table tr.highlighted {
+            background-color: #fff3cd;
+        }
+
+        .actions-table tr.highlighted:hover {
+            background-color: #ffeaa7;
+        }
+
+        .actions-table th:nth-child(1) {
+            width: 20%;
+        }
+
+        .actions-table th:nth-child(2) {
+            width: 25%;
+        }
+
+        .actions-table th:nth-child(3) {
+            width: 12%;
+            text-align: center;
+        }
+
+        .actions-table th:nth-child(4) {
+            width: 43%;
+        }
+
+        .actions-table td:nth-child(3) {
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Dice Roller 🎲</h1>
+        
+        <div class="notes-container">
+            <label class="notes-label" for="userNotes">Notes:</label>
+            <textarea id="userNotes" class="notes-input" placeholder="Type your notes here..."></textarea>
+        </div>
+        
+        <div class="dice-container">
+            <!-- Red Column -->
+            <div class="dice-column red-column">
+                <div class="column-title">Red Dice</div>
+                <div class="dice-inputs-section">
+                    <div class="dice-count-container">
+                        <label class="dice-count-label" for="redDiceCount">Number of Dice:</label>
+                        <div class="input-with-buttons">
+                            <input type="number" id="redDiceCount" class="dice-count-input" value="1" min="1" max="20">
+                            <button class="input-button increment" onclick="incrementValue('redDiceCount')">▲</button>
+                            <button class="input-button decrement" onclick="decrementValue('redDiceCount')">▼</button>
+                        </div>
+                    </div>
+                    <div class="dice-count-container">
+                        <label class="dice-count-label" for="redStaticBonus">Static Bonus:</label>
+                        <div class="input-with-buttons">
+                            <input type="number" id="redStaticBonus" class="dice-count-input" value="0" min="-999" max="999">
+                            <button class="input-button increment" onclick="incrementBonus('redStaticBonus')">▲</button>
+                            <button class="input-button decrement" onclick="decrementBonus('redStaticBonus')">▼</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="dice-display" id="redDiceDisplay"></div>
+                <div class="sum-display" id="redSum">Sum: 0</div>
+            </div>
+
+            <!-- Green Column -->
+            <div class="dice-column green-column">
+                <div class="column-title">Green Dice</div>
+                <div class="dice-inputs-section">
+                    <div class="dice-input-row">
+                        <div class="input-column">
+                            <div class="dice-count-container">
+                                <label class="dice-count-label" for="greenDiceCount">Number of Dice:</label>
+                                <div class="input-with-buttons">
+                                    <input type="number" id="greenDiceCount" class="dice-count-input" value="1" min="1" max="20">
+                                    <button class="input-button increment" onclick="incrementValue('greenDiceCount')">▲</button>
+                                    <button class="input-button decrement" onclick="decrementValue('greenDiceCount')">▼</button>
+                                </div>
+                            </div>
+                            <div class="dice-count-container">
+                                <label class="dice-count-label" for="greenStaticBonus">Static Bonus:</label>
+                                <div class="input-with-buttons">
+                                    <input type="number" id="greenStaticBonus" class="dice-count-input" value="0" min="-999" max="999">
+                                    <button class="input-button increment" onclick="incrementBonus('greenStaticBonus')">▲</button>
+                                    <button class="input-button decrement" onclick="decrementBonus('greenStaticBonus')">▼</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tag-checkbox-container">
+                            <input type="checkbox" id="greenTagCheckbox" class="tag-checkbox">
+                            <label for="greenTagCheckbox" class="tag-label">Tag</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="dice-display" id="greenDiceDisplay"></div>
+                <div class="sum-display" id="greenSum">Sum: 0</div>
+            </div>
+        </div>
+
+        <div class="roll-button-container">
+            <button class="roll-button" id="rollButton" onclick="rollAllDice()">🎲 ROLL DICE 🎲</button>
+        </div>
+
+        <div class="delta-container">
+            <div class="delta-display" id="deltaDisplay">Delta: 0</div>
+        </div>
+    </div>
+
+    <script>
+        function rollDie() {
+            return Math.floor(Math.random() * 6) + 1;
+        }
+
+        function createDieElement(value, isRed = true) {
+            const die = document.createElement('div');
+            die.className = 'die';
+            die.textContent = value;
+            die.classList.add('rolling');
+            
+            // Remove animation class after animation completes
+            setTimeout(() => {
+                die.classList.remove('rolling');
+            }, 500);
+            
+            return die;
+        }
+
+        function rollDiceForColumn(columnColor) {
+            const isRed = columnColor === 'red';
+            const countInput = document.getElementById(isRed ? 'redDiceCount' : 'greenDiceCount');
+            const bonusInput = document.getElementById(isRed ? 'redStaticBonus' : 'greenStaticBonus');
+            const displayDiv = document.getElementById(isRed ? 'redDiceDisplay' : 'greenDiceDisplay');
+            const sumDiv = document.getElementById(isRed ? 'redSum' : 'greenSum');
+            
+            const diceCount = parseInt(countInput.value) || 1;
+            const staticBonus = parseInt(bonusInput.value) || 0;
+            
+            // Check for green tag bonus
+            let actualDiceCount = Math.max(1, Math.min(20, diceCount));
+            if (!isRed) {
+                const tagCheckbox = document.getElementById('greenTagCheckbox');
+                if (tagCheckbox && tagCheckbox.checked) {
+                    actualDiceCount = Math.min(actualDiceCount + 1, 20);
+                }
+            }
+            
+            countInput.value = diceCount; // Keep original dice count display
+            
+            // Clear previous dice
+            displayDiv.innerHTML = '';
+            
+            let diceSum = 0;
+            const diceValues = [];
+            
+            // Roll each die and create visual representation
+            for (let i = 0; i < actualDiceCount; i++) {
+                const value = rollDie();
+                diceValues.push(value);
+                diceSum += value;
+                
+                // Create die element with slight delay for visual effect
+                setTimeout(() => {
+                    const dieElement = createDieElement(value, isRed);
+                    displayDiv.appendChild(dieElement);
+                }, i * 100);
+            }
+            
+            // Check for green column special rule: all dice same = double dice sum
+            let finalDiceSum = diceSum;
+            let isAllSame = false;
+            
+            if (!isRed && actualDiceCount > 1) {
+                // Check if all dice values are the same
+                isAllSame = diceValues.every(value => value === diceValues[0]);
+                if (isAllSame) {
+                    finalDiceSum = diceSum * 2;
+                }
+            }
+            
+            const totalSum = finalDiceSum + staticBonus;
+            
+            // Update sum display with animation delay
+            setTimeout(() => {
+                if (!isRed && isAllSame) {
+                    sumDiv.textContent = `Sum: ${totalSum} (x2)`;
+                } else {
+                    sumDiv.textContent = `Sum: ${totalSum}`;
+                }
+            }, actualDiceCount * 100 + 200);
+            
+            return { values: diceValues, diceSum: finalDiceSum, staticBonus: staticBonus, totalSum: totalSum, isAllSame: isAllSame };
+        }
+
+        function rollAllDice() {
+            const rollButton = document.getElementById('rollButton');
+            
+            // Disable button during rolling
+            rollButton.disabled = true;
+            rollButton.textContent = '🎲 Rolling... 🎲';
+            
+            // Roll dice for both columns
+            const redResult = rollDiceForColumn('red');
+            const greenResult = rollDiceForColumn('green');
+            
+            // Re-enable button after all animations complete
+            const maxDice = Math.max(
+                parseInt(document.getElementById('redDiceCount').value) || 1,
+                parseInt(document.getElementById('greenDiceCount').value) || 1
+            );
+            
+            setTimeout(() => {
+                rollButton.disabled = false;
+                rollButton.textContent = '🎲 ROLL DICE 🎲';
+                
+                // Calculate and display delta
+                updateDelta(redResult.totalSum, greenResult.totalSum);
+                
+                // Log results to console for debugging
+                console.log('Red dice:', redResult);
+                console.log('Green dice:', greenResult);
+            }, maxDice * 100 + 1000);
+        }
+
+        function updateDelta(redSum, greenSum) {
+            const deltaDisplay = document.getElementById('deltaDisplay');
+            const delta = Math.abs(redSum - greenSum);
+            
+            // Remove existing classes
+            deltaDisplay.classList.remove('delta-red', 'delta-green', 'delta-tie');
+            
+            if (redSum > greenSum) {
+                deltaDisplay.classList.add('delta-red');
+                deltaDisplay.textContent = `Red wins by ${delta}`;
+            } else if (greenSum > redSum) {
+                deltaDisplay.classList.add('delta-green');
+                deltaDisplay.textContent = `Green wins by ${delta}`;
+            } else {
+                deltaDisplay.classList.add('delta-tie');
+                deltaDisplay.textContent = 'Tie!';
+            }
+        }
+
+        // Increment/Decrement functions for custom buttons
+        function incrementValue(inputId) {
+            const input = document.getElementById(inputId);
+            const currentValue = parseInt(input.value) || 1;
+            const newValue = Math.min(currentValue + 1, 20);
+            input.value = newValue;
+            validateDiceCount(input);
+        }
+
+        function decrementValue(inputId) {
+            const input = document.getElementById(inputId);
+            const currentValue = parseInt(input.value) || 1;
+            const newValue = Math.max(currentValue - 1, 1);
+            input.value = newValue;
+            validateDiceCount(input);
+        }
+
+        function incrementBonus(inputId) {
+            const input = document.getElementById(inputId);
+            const currentValue = parseInt(input.value) || 0;
+            const newValue = Math.min(currentValue + 1, 999);
+            input.value = newValue;
+            validateStaticBonus(input);
+        }
+
+        function decrementBonus(inputId) {
+            const input = document.getElementById(inputId);
+            const currentValue = parseInt(input.value) || 0;
+            const newValue = Math.max(currentValue - 1, -999);
+            input.value = newValue;
+            validateStaticBonus(input);
+        }
+
+        // Allow Enter key to trigger roll
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                rollAllDice();
+            }
+        });
+
+        // Validate input values
+        function validateDiceCount(input) {
+            const value = parseInt(input.value);
+            if (isNaN(value) || value < 1) {
+                input.value = 1;
+            } else if (value > 20) {
+                input.value = 20;
+            }
+        }
+
+        function validateStaticBonus(input) {
+            const value = parseInt(input.value);
+            if (isNaN(value)) {
+                input.value = 0;
+            } else if (value < -999) {
+                input.value = -999;
+            } else if (value > 999) {
+                input.value = 999;
+            }
+        }
+
+        // Add input validation
+        document.getElementById('redDiceCount').addEventListener('input', function() {
+            validateDiceCount(this);
+        });
+
+        document.getElementById('greenDiceCount').addEventListener('input', function() {
+            validateDiceCount(this);
+        });
+
+        document.getElementById('redStaticBonus').addEventListener('input', function() {
+            validateStaticBonus(this);
+        });
+
+        document.getElementById('greenStaticBonus').addEventListener('input', function() {
+            validateStaticBonus(this);
+        });
+    </script>
+
+    <!-- Bag of Dungeon 2 Actions Summary -->
+    <div class="actions-summary">
+        <h2>🗡️ Bag of Dungeon 2 - Actions Summary 🗡️</h2>
+        <table class="actions-table">
+            <thead>
+                <tr>
+                    <th>Action Category</th>
+                    <th>Action Name</th>
+                    <th>AP Cost</th>
+                    <th>Details / Conditions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Basic Movement & Exploration</td>
+                    <td>Move Adventurer</td>
+                    <td>1 AP</td>
+                    <td>Move your adventurer one space.</td>
+                </tr>
+                <tr>
+                    <td>Basic Movement & Exploration</td>
+                    <td>Explore (Lay Tile)</td>
+                    <td>1 AP</td>
+                    <td>Draw and lay a new forest tile adjacent to your current tile.</td>
+                </tr>
+                <tr class="highlighted">
+                    <td>Basic Movement & Exploration</td>
+                    <td>Web Walking</td>
+                    <td>1 AP</td>
+                    <td>Travel directly between two web tiles. Must check for spiders upon landing on an empty web tile.</td>
+                </tr>
+                <tr>
+                    <td>Special Movement</td>
+                    <td>Jump Across Tile (Elven Boots)</td>
+                    <td>N/A (Item use)</td>
+                    <td>Jump across a revealed tile (even around corners) once per turn, avoiding monsters and special tile effects (e.g., pit, web, quicksand).</td>
+                </tr>
+                <tr>
+                    <td>Special Movement</td>
+                    <td>Cross Pit / Quicksand (Elven Rope)</td>
+                    <td>N/A (Item use)</td>
+                    <td>Use the Elven Rope to travel safely across quicksand and the pit.</td>
+                </tr>
+                <tr>
+                    <td>Special Movement</td>
+                    <td>Climb Up (Inter-realm)</td>
+                    <td>1 AP</td>
+                    <td>Climb up from the dungeon to the forest pit tile (only when moving between realms in a combined game).</td>
+                </tr>
+                <tr class="highlighted">
+                    <td>Tile Interaction</td>
+                    <td>Search Swamp</td>
+                    <td>3 APs</td>
+                    <td>Stop and search a swamp tile. Roll a dice: 1-3: Draw and fight a monster; 4-6: Draw an item (and continue turn).</td>
+                </tr>
+                <tr class="highlighted">
+                    <td>Tile Interaction</td>
+                    <td>Use Bone Yard (Heal/Cure)</td>
+                    <td>2 APs</td>
+                    <td>Discard any poison tokens (cured) and heal back to full health. Action ends the turn.</td>
+                </tr>
+                <tr>
+                    <td>Tile Interaction</td>
+                    <td>Use Bone Yard (Draw Item)</td>
+                    <td>2 APs</td>
+                    <td>Discard 3 kills to draw an item. Action ends the turn.</td>
+                </tr>
+                <tr>
+                    <td>Tile Interaction</td>
+                    <td>Attempt to Recover Brood Seed</td>
+                    <td>N/A</td>
+                    <td>Roll a dice; on 2-6 you acquire the seed. On 1, you must draw and fight a monster.</td>
+                </tr>
+                <tr class="highlighted">
+                    <td>Tile Interaction</td>
+                    <td>Place Brood Seed (End Game)</td>
+                    <td>2 APs</td>
+                    <td>Place a brood seed on a red-vine tile (End Game phase only).</td>
+                </tr>
+                <tr>
+                    <td>Tile Interaction</td>
+                    <td>Attempt to Cross a Pit</td>
+                    <td>N/A</td>
+                    <td>Roll a dice. On 3-6, you succeed and continue your turn. On 1-2, you fall into the pit.</td>
+                </tr>
+                <tr>
+                    <td>Tile Interaction</td>
+                    <td>Run Past Morna Gûl (End Game)</td>
+                    <td>N/A</td>
+                    <td>Possible, but he will strike out, inflicting 2 points of damage.</td>
+                </tr>
+                <tr>
+                    <td>Combat Initiation & Support</td>
+                    <td>Engage in Melee Combat</td>
+                    <td>0 APs</td>
+                    <td>Combat happens when opponents are on the same tile (unless item with AP cost is used).</td>
+                </tr>
+                <tr>
+                    <td>Combat Initiation & Support</td>
+                    <td>Launch Ranged Attack</td>
+                    <td>Variable APs</td>
+                    <td>Attack a monster from a distance using an item (e.g., bow or spell). AP cost is specified on the item.</td>
+                </tr>
+                <tr>
+                    <td>Combat Initiation & Support</td>
+                    <td>Tag (Call for Help)</td>
+                    <td>1 AP</td>
+                    <td>Call another adventurer to fight with you, provided they have enough APs to reach your tile.</td>
+                </tr>
+                <tr class="highlighted">
+                    <td>Combat Initiation & Support</td>
+                    <td>Tag (Solo Considerations)</td>
+                    <td>1 AP</td>
+                    <td>Ally should have 5+ Health, Roll 1d6, on 3-6 an Ally can spend AP to move into your tile</td>
+                </tr>
+                <tr>
+                    <td>Combat Initiation & Support</td>
+                    <td>Use Astasia's Special</td>
+                    <td>N/A</td>
+                    <td>Take the form and combat stats of any monster she has killed (3 uses per game). Cannot use items when changed.</td>
+                </tr>
+                <tr>
+                    <td>Combat Initiation & Support</td>
+                    <td>Use Sirja's Dual Crossbows</td>
+                    <td>5 APs</td>
+                    <td>Fire two crossbows one-handed (if two owned).</td>
+                </tr>
+                <tr>
+                    <td>Combat Escape</td>
+                    <td>Escape (Melee Combat)</td>
+                    <td>1 AP</td>
+                    <td>Escape to an adjacent tile during combat, taking 1 direct damage. Ends turn.</td>
+                </tr>
+                <tr>
+                    <td>Combat Escape</td>
+                    <td>Escape (Exploratory Combat)</td>
+                    <td>2 APs</td>
+                    <td>Draw and escape to a new forest tile during combat, taking 2 direct damage. Ends turn.</td>
+                </tr>
+                <tr>
+                    <td>Combat Escape (vs. Morna Gûl)</td>
+                    <td>Call for the Maiden Tree</td>
+                    <td>N/A</td>
+                    <td>Escape to an adjacent tile (ending turn) when taking damage from Morna Gûl.</td>
+                </tr>
+                <tr>
+                    <td>Inventory & Management</td>
+                    <td>Use Items/Spells</td>
+                    <td>Variable APs</td>
+                    <td>Use items and spells by spending the APs shown on the item/token.</td>
+                </tr>
+                <tr>
+                    <td>Inventory & Management</td>
+                    <td>Trade Items</td>
+                    <td>0 APs</td>
+                    <td>Adventurers on the same tile may freely trade items (even when tagging).</td>
+                </tr>
+                <tr>
+                    <td>Inventory & Management</td>
+                    <td>Drop Items</td>
+                    <td>0 APs</td>
+                    <td>Drop unwanted items on your tile.</td>
+                </tr>
+                <tr>
+                    <td>Inventory & Management</td>
+                    <td>Pick Up Items</td>
+                    <td>0 APs</td>
+                    <td>Pick up discarded items on your tile if the tile is free of monsters.</td>
+                </tr>
+                <tr>
+                    <td>Inventory & Management</td>
+                    <td>Manage Inventory</td>
+                    <td>0 APs</td>
+                    <td>Freely switch items between spaces, including during combat.</td>
+                </tr>
+                <tr>
+                    <td>Inventory & Management</td>
+                    <td>Reposition Poison Tokens</td>
+                    <td>0 APs</td>
+                    <td>Reposition poison tokens on your inventory at any time.</td>
+                </tr>
+                <tr>
+                    <td>Item/Ability Actions (Examples)</td>
+                    <td>Use Black Flame Spell</td>
+                    <td>4 APs</td>
+                    <td>Causes 2 dice damage to all on any tile it touches in a straight line (1 use).</td>
+                </tr>
+                <tr>
+                    <td>Item/Ability Actions (Examples)</td>
+                    <td>Use Fire Staff (Ranged)</td>
+                    <td>2 APs</td>
+                    <td>Ranged attack (Rng 1-3), 1 dice damage.</td>
+                </tr>
+                <tr>
+                    <td>Item/Ability Actions (Examples)</td>
+                    <td>Use Jar of Angry Faeries</td>
+                    <td>4 APs</td>
+                    <td>Inflict 2 dice of damage to every monster and adventurer on any target tile (roll for each, 1 use).</td>
+                </tr>
+                <tr>
+                    <td>Item/Ability Actions (Examples)</td>
+                    <td>Use Lightning Bolt Spell</td>
+                    <td>3 APs</td>
+                    <td>Inflict 2 dice of damage to any one monster or adventurer on any tile (LoS not required, 1 use).</td>
+                </tr>
+                <tr>
+                    <td>Item/Ability Actions (Examples)</td>
+                    <td>Use Magic Beans</td>
+                    <td>3 APs</td>
+                    <td>Plant a permanent vine bridge between two tiles (1 AP to cross, 1 use).</td>
+                </tr>
+                <tr>
+                    <td>Item/Ability Actions (Examples)</td>
+                    <td>Use Sirja's Disarm Trap</td>
+                    <td>N/A</td>
+                    <td>Disarm traps on a roll of 4–6 (1 dice).</td>
+                </tr>
+                <tr>
+                    <td>Item/Ability Actions (Examples)</td>
+                    <td>Use Tree Grubs</td>
+                    <td>N/A</td>
+                    <td>Distribute two dice of health between any adventurers on your tile and cure the recipients of all poison (1 use).</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
